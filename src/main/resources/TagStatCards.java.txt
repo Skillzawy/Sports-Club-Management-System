@@ -1,0 +1,23 @@
+// Paste this method inside your dashboard class.
+// Imports: javafx.scene.Node, javafx.scene.Parent, javafx.scene.control.Label,
+//          javafx.scene.control.ScrollPane, javafx.scene.layout.VBox
+private static void tagStatCards(Node node) {
+    if (node instanceof Label title && title.getStyleClass().contains("stat-title")) {
+        Node card = title.getParent();
+        while (card != null && !card.getStyleClass().contains("card")) {
+            card = card.getParent();
+        }
+        if (card != null) {
+            String[] words = title.getText().trim().split("\\s+");
+            card.getStyleClass().add("stat-" + words[words.length - 1].toLowerCase());
+            if (card instanceof VBox) {
+                card.getStyleClass().add("stacked");
+            }
+        }
+    }
+    if (node instanceof ScrollPane scroll) {
+        tagStatCards(scroll.getContent());
+    } else if (node instanceof Parent parent) {
+        parent.getChildrenUnmodifiable().forEach(child -> tagStatCards(child));
+    }
+}
